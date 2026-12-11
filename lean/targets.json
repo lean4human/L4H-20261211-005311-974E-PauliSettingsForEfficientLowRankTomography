@@ -24,6 +24,30 @@
           "value": "该问题考察在总样本数固定时，Pauli 测量设计经随机缩减后能在多大程度上保持低秩量子态层析的渐近精度。"
         }
       },
+      "review": {
+        "boundary_cases": "Zero qubits admit no rank in the specified interval. Empty sampled designs and full rank are excluded. Zero-probability outcomes contribute zero and singular sampled information matrices fail the event.",
+        "correspondence": {
+          "conclusion": "The target states the affirmative concentration guarantee. Once the design length meets the threshold, the two-sided relative inverse-information trace event including invertibility has probability at least one minus the specified failure probability.",
+          "correspondence": "A Hermitian idempotent divided by its rank represents exactly the stated spectrum. A real orthonormal tangent basis makes the metric the identity. Counting ordered sample tuples gives the desired product sampling probability.",
+          "definitions": "Section 2 gives product Pauli outcomes, the Born rule, the fixed-rank model and Fisher information. The frozen target gives the real orthonormal form of the Frobenius metric and the pointwise positive-support convention.",
+          "hypotheses": "Section 4 supplies equal-nonzero-eigenvalue states and Section 4.1 supplies independent uniform sampling with replacement for the theoretical Pauli comparison. The frozen constant is uniform after the tolerance is given.",
+          "reviewer": "site-review-Qmu1Rr-KAePb1f3ZMCEb5lmYu-C8bzFAPoxp4HwX0hs",
+          "scope": "This is the uniform theoretical design reading of the Section 6 question. Its estimand is the comparison of inverse Fisher traces at a fixed state across sample designs. The spectral premise is separately proposed on page 11.",
+          "source_statement": "The last paragraph of Section 6 on page 12 of arXiv version 1510.03229v2 asks whether Pauli measurements attain the setting-count scale of the random orthonormal basis theorem."
+        },
+        "dependencies": "The source anchors are Sections 2, 4, 4.1 and 6 and Equations A.2 and A.11. The self-contained target uses Mathlib finite sums, matrices, logarithm and finite cardinality.",
+        "domains": "Qubit counts, ranks and design lengths are natural numbers. The rank is positive and strictly less than the state dimension. Tolerance and failure probability are real and strictly between zero and one. The operators are complex and Fisher matrices are real.",
+        "evidence": {
+          "audit_sha256": "3277c2ddb3b493746e5b33167da5c936f8829a620d4cd32c1bde99b99638b884",
+          "owner_pull_request": 1,
+          "proposal_sha256": "315aa72987fd9a67533cc760e9e86dd7e82e71fc9cc567eeec31dbde8a306f25"
+        },
+        "nonvacuity": "Every allowed positive rank has projection states. The tangent dimension is positive, the design type has positive cardinality and every finite real threshold is reached by a positive integer count. Informational completeness gives the full matrix inverse.",
+        "preparer": "site-publication-ac539b1360b9ee3f6957ab5a23f77eb661d5b54f",
+        "reviewer": "site-review-Qmu1Rr-KAePb1f3ZMCEb5lmYu-C8bzFAPoxp4HwX0hs",
+        "source_sha256": "da6f3006069a5ce546f05db56eb29681319fb80cccbafed8a67036a7247fad90",
+        "target_digest": "fab3ad71bbbdf1e7a1f76ed800f0ecf68178be27d58092e5bb650451a3b6bc39"
+      },
       "source": {
         "authors": [
           "Anirudh Acharya",
@@ -36,7 +60,7 @@
         "revision": "ac539b1360b9ee3f6957ab5a23f77eb661d5b54f",
         "sha256": "da6f3006069a5ce546f05db56eb29681319fb80cccbafed8a67036a7247fad90"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "fab3ad71bbbdf1e7a1f76ed800f0ecf68178be27d58092e5bb650451a3b6bc39"
     }
   }
