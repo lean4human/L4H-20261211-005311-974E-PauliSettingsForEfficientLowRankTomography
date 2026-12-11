@@ -1,0 +1,125 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $n$ be a positive integer, set $d=2^n$, and take $1\\le r<d$. Fix any density matrix $\\rho=P/r$ on $n$ qubits, where $P$ is an orthogonal projection of rank $r$.",
+      "id": "state-class",
+      "lean_fragment": "            ∀ P : Operator, P.IsHermitian → P * P = P → P.rank = r →\n              let ρ : Operator := fun a b => P a b / (r : ℂ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Draw a design $S=(s_1,\\ldots,s_k)$ by choosing $k$ product Pauli settings independently and uniformly from $\\{X,Y,Z\\}^n$, with replacement.",
+      "id": "pauli-design",
+      "lean_fragment": "                let sampledFisher : (Fin k → Setting) → Information := fun design i j =>\n                  (∑ t : Fin k, settingFisher (design t) i j) / (k : ℝ)\n                ∃ fullInverse : Information,\n                  fullInverse * fullFisher = 1 ∧ fullFisher * fullInverse = 1 ∧\n                  let succeeds : (Fin k → Setting) → Prop := fun design =>\n                    ∃ sampledInverse : Information,\n                      sampledInverse * sampledFisher design = 1 ∧\n                      sampledFisher design * sampledInverse = 1 ∧\n                      (1 - ε) * fullInverse.trace ≤ sampledInverse.trace ∧\n                      sampledInverse.trace ≤ (1 + ε) * fullInverse.trace\n                  (1 - δ) ≤\n                    ((Finset.univ.filter succeeds).card : ℝ) /\n                      (Fintype.card (Fin k → Setting) : ℝ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For every $0<\\varepsilon<1$, does there exist $C_\\varepsilon>0$ such that for every $0<\\delta<1$, all integers $n,r,k$ in the stated ranges with $k\\ge1$, and every such $\\rho$, the following holds? Write $D=2rd-r^2-1$. Whenever\n$$\nk\\ge C_\\varepsilon(r+1)\\log(2D/\\delta),\n$$",
+      "id": "parameter-order-and-scale",
+      "lean_fragment": "    ∀ ε : ℝ, 0 < ε → ε < 1 →\n      ∃ C : ℝ, 0 < C ∧\n        ∀ δ : ℝ, 0 < δ → δ < 1 →\n          ∀ n r k : ℕ,\n            let d : ℕ := 2 ^ n\n            let D : ℕ := 2 * r * d - r ^ 2 - 1\n            0 < r → r < d → 0 < k →\n            C * ((r : ℝ) + 1) * Real.log (2 * (D : ℝ) / δ) ≤ (k : ℝ) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The local model allows all rank-$r$ perturbations at $\\rho$. Its real tangent space consists of the Hermitian matrices $v$ with $\\operatorname{Tr}(v)=0$ and $(1-P)v(1-P)=0$, with inner product $\\operatorname{Re}\\operatorname{Tr}(vw)$. In any Frobenius-orthonormal real basis $(v_a)$ of this space, $G$ is the identity.",
+      "id": "rank-tangent-and-metric",
+      "lean_fragment": "              let Q : Operator := 1 - P\n              let isTangent : Operator → Prop :=\n                fun v => v.IsHermitian ∧ v.trace = 0 ∧ Q * v * Q = 0\n              ∃ basis : Fin D → Operator,\n                (∀ i, isTangent (basis i)) ∧\n                (∀ i j, (basis i * basis j).trace.re = (if i = j then 1 else 0)) ∧\n                (∀ v : Operator, isTangent v →\n                  ∃ w : Fin D → ℝ, ∀ a b : BitString,\n                    v a b = ∑ i : Fin D, (w i : ℂ) * basis i a b) ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For setting $s$ and complete joint outcome $o\\in\\{+1,-1\\}^n$, let $P_o^s$ be the tensor product of the corresponding single-qubit Pauli eigenprojections. Write $p_\\rho(o\\mid s)=\\operatorname{Tr}(\\rho P_o^s)$.",
+      "id": "outcomes-and-born-rule",
+      "lean_fragment": "            let localEigenvector : Fin 3 → Fin 2 → Fin 2 → ℂ :=\n              fun axis outcome bit =>\n                if axis = 2 then\n                  if bit = outcome then 1 else 0\n                else\n                  (if bit = 0 then 1\n                   else (if outcome = 0 then 1 else -1) *\n                     (if axis = 0 then 1 else Complex.I)) / (Real.sqrt 2 : ℂ)\n            let eigenvector : Setting → BitString → BitString → ℂ :=\n              fun s o b => ∏ j : Fin n, localEigenvector (s j) (o j) (b j)\n            let readout : Operator → (BitString → ℂ) → ℝ :=\n              fun A ψ => (∑ a : BitString, ∑ b : BitString, star (ψ a) * A a b * ψ b).re\n            ∀ P : Operator, P.IsHermitian → P * P = P → P.rank = r →\n              let ρ : Operator := fun a b => P a b / (r : ℂ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Sum over outcomes of positive probability to obtain the pointwise Fisher information.\n$$\nI(\\rho\\mid s)_{ab}=\\sum_{o:\\,p_\\rho(o\\mid s)>0}\n\\frac{\\operatorname{Tr}(v_aP_o^s)\\operatorname{Tr}(v_bP_o^s)}\n{p_\\rho(o\\mid s)}.\n$$\nThe displayed Fisher formula in the source leaves the zero-probability convention implicit.",
+      "id": "pointwise-fisher",
+      "lean_fragment": "                let settingFisher : Setting → Information := fun s i j =>\n                  ∑ o : BitString,\n                    let ψ := eigenvector s o\n                    readout (basis i) ψ * readout (basis j) ψ / readout ρ ψ",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Each occurrence of a sampled setting contributes equally to $I_S=k^{-1}\\sum_{j=1}^k I(\\rho\\mid s_j)$, and $\\bar I=3^{-n}\\sum_s I(\\rho\\mid s)$.",
+      "id": "fisher-averages",
+      "lean_fragment": "                let fullFisher : Information := fun i j =>\n                  (∑ s : Setting, settingFisher s i j) / (3 : ℝ) ^ n\n                let sampledFisher : (Fin k → Setting) → Information := fun design i j =>\n                  (∑ t : Fin k, settingFisher (design t) i j) / (k : ℝ)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The full average is invertible on the tangent space because the full set of product Pauli measurements is informationally complete and an outcome of probability zero has zero first derivative along every tangent.",
+      "id": "full-fisher-inverse",
+      "lean_fragment": "                ∃ fullInverse : Information,\n                  fullInverse * fullFisher = 1 ∧ fullFisher * fullInverse = 1 ∧",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "the probability over $S$ that $I_S$ is invertible and\n$$\n(1-\\varepsilon)\\operatorname{Tr}(\\bar I^{-1}G)\n\\le \\operatorname{Tr}(I_S^{-1}G)\n\\le (1+\\varepsilon)\\operatorname{Tr}(\\bar I^{-1}G)\n$$\nis at least $1-\\delta$.",
+      "id": "sampled-inverse-trace-and-probability",
+      "lean_fragment": "                  let succeeds : (Fin k → Setting) → Prop := fun design =>\n                    ∃ sampledInverse : Information,\n                      sampledInverse * sampledFisher design = 1 ∧\n                      sampledFisher design * sampledInverse = 1 ∧\n                      (1 - ε) * fullInverse.trace ≤ sampledInverse.trace ∧\n                      sampledInverse.trace ≤ (1 + ε) * fullInverse.trace\n                  (1 - δ) ≤\n                    ((Finset.univ.filter succeeds).card : ℝ) /\n                      (Fintype.card (Fin k → Setting) : ℝ)",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-ac539b1360b9ee3f6957ab5a23f77eb661d5b54f",
+  "reading": {
+    "en": {
+      "contribution": "The statement specifies independent uniform Pauli sampling, the equal-nonzero-eigenvalue state class, the relative tolerance and allowed failure probability, and a comparison using the inverse Fisher information and the Frobenius metric.",
+      "credit": "Anirudh Acharya, Theodore Kypraios and Mădălin Guţă posed the Pauli setting-count question and proved the comparison for uniformly random orthonormal bases in their preprint of October 2015, published in New Journal of Physics in 2016.",
+      "motivation": "Changing measurement settings can be costly. The question asks whether reducing the number of randomly chosen product Pauli settings preserves the asymptotic precision indicated by the Fisher information at the same total sample size.",
+      "statement": "Let $n$ be a positive integer, set $d=2^n$, and take $1\\le r<d$. Fix any density matrix $\\rho=P/r$ on $n$ qubits, where $P$ is an orthogonal projection of rank $r$. Draw a design $S=(s_1,\\ldots,s_k)$ by choosing $k$ product Pauli settings independently and uniformly from $\\{X,Y,Z\\}^n$, with replacement. Let $I_S$ be the average Fisher information over the draws, and let $\\bar I$ be the average over all $3^n$ Pauli settings, both at $\\rho$ in the local rank-$r$ model. Let $G$ be the local Frobenius metric.\n\nFor every $0<\\varepsilon<1$, does there exist $C_\\varepsilon>0$ such that for every $0<\\delta<1$, all integers $n,r,k$ in the stated ranges with $k\\ge1$, and every such $\\rho$, the following holds? Write $D=2rd-r^2-1$. Whenever\n$$\nk\\ge C_\\varepsilon(r+1)\\log(2D/\\delta),\n$$\nthe probability over $S$ that $I_S$ is invertible and\n$$\n(1-\\varepsilon)\\operatorname{Tr}(\\bar I^{-1}G)\n\\le \\operatorname{Tr}(I_S^{-1}G)\n\\le (1+\\varepsilon)\\operatorname{Tr}(\\bar I^{-1}G)\n$$\nis at least $1-\\delta$.",
+      "title": "The number of Pauli settings for asymptotically efficient low-rank tomography"
+    },
+    "zh": {
+      "contribution": "本题明确独立均匀抽样、非零特征值相同的量子态、相对误差与允许失败概率，并用 Fisher 信息逆矩阵和 Frobenius 度量给出比较。",
+      "credit": "Anirudh Acharya、Theodore Kypraios 与 Mădălin Guţă 在二零一五年十月的预印本中提出 Pauli 设置数问题，并证明了均匀随机正交归一基的比较结果。论文发表于二零一六年的 New Journal of Physics。",
+      "motivation": "切换测量设置可能有实际成本。原问题询问，在总样本数相同的条件下，能否用较少的随机乘积 Pauli 测量设置保持 Fisher 信息所刻画的渐近层析精度。",
+      "statement": "令 $n$ 为正整数，置 $d=2^n$，取 $1\\le r<d$。任取一个 $n$ 量子比特的密度矩阵 $\\rho=P/r$，其中 $P$ 是秩为 $r$ 的正交投影。从 $\\{X,Y,Z\\}^n$ 中独立、均匀、有放回地抽取 $k$ 个乘积 Pauli 测量设置，记为 $S=(s_1,\\ldots,s_k)$。在 $\\rho$ 处的局部秩 $r$ 模型中，记 $I_S$ 为抽中设置的平均 Fisher 信息，$\\bar I$ 为全部 $3^n$ 个 Pauli 设置的平均 Fisher 信息，$G$ 为局部 Frobenius 度量。\n\n对每个 $0<\\varepsilon<1$，是否存在 $C_\\varepsilon>0$，使得下述结论对每个 $0<\\delta<1$、满足上述范围且 $k\\ge1$ 的所有整数 $n,r,k$ 以及每个这样的 $\\rho$ 成立？令 $D=2rd-r^2-1$。只要\n$$\nk\\ge C_\\varepsilon(r+1)\\log(2D/\\delta),\n$$\n随机设计 $S$ 使 $I_S$ 可逆且满足\n$$\n(1-\\varepsilon)\\operatorname{Tr}(\\bar I^{-1}G)\n\\le \\operatorname{Tr}(I_S^{-1}G)\n\\le (1+\\varepsilon)\\operatorname{Tr}(\\bar I^{-1}G)\n$$\n的概率就至少为 $1-\\delta$。",
+      "title": "低秩量子态渐近有效层析所需的 Pauli 测量设置数"
+    }
+  },
+  "repository": "lean4human/L4H-20261211-005311-974E-PauliSettingsForEfficientLowRankTomography",
+  "review_scope": {
+    "boundary_cases": "Zero qubits admit no rank in the specified interval. Empty sampled designs and full rank are excluded. Zero-probability outcomes contribute zero and singular sampled information matrices fail the event.",
+    "correspondence": {
+      "conclusion": "The target states the affirmative concentration guarantee. Once the design length meets the threshold, the two-sided relative inverse-information trace event including invertibility has probability at least one minus the specified failure probability.",
+      "correspondence": "A Hermitian idempotent divided by its rank represents exactly the stated spectrum. A real orthonormal tangent basis makes the metric the identity. Counting ordered sample tuples gives the desired product sampling probability.",
+      "definitions": "Section 2 gives product Pauli outcomes, the Born rule, the fixed-rank model and Fisher information. The frozen target gives the real orthonormal form of the Frobenius metric and the pointwise positive-support convention.",
+      "hypotheses": "Section 4 supplies equal-nonzero-eigenvalue states and Section 4.1 supplies independent uniform sampling with replacement for the theoretical Pauli comparison. The frozen constant is uniform after the tolerance is given.",
+      "reviewer": "site-review-Qmu1Rr-KAePb1f3ZMCEb5lmYu-C8bzFAPoxp4HwX0hs",
+      "scope": "This is the uniform theoretical design reading of the Section 6 question. Its estimand is the comparison of inverse Fisher traces at a fixed state across sample designs. The spectral premise is separately proposed on page 11.",
+      "source_statement": "The last paragraph of Section 6 on page 12 of arXiv version 1510.03229v2 asks whether Pauli measurements attain the setting-count scale of the random orthonormal basis theorem."
+    },
+    "dependencies": "The source anchors are Sections 2, 4, 4.1 and 6 and Equations A.2 and A.11. The self-contained target uses Mathlib finite sums, matrices, logarithm and finite cardinality.",
+    "domains": "Qubit counts, ranks and design lengths are natural numbers. The rank is positive and strictly less than the state dimension. Tolerance and failure probability are real and strictly between zero and one. The operators are complex and Fisher matrices are real.",
+    "nonvacuity": "Every allowed positive rank has projection states. The tangent dimension is positive, the design type has positive cardinality and every finite real threshold is reached by a positive integer count. Informational completeness gives the full matrix inverse.",
+    "preparer": "site-publication-ac539b1360b9ee3f6957ab5a23f77eb661d5b54f",
+    "reviewer": "site-review-Qmu1Rr-KAePb1f3ZMCEb5lmYu-C8bzFAPoxp4HwX0hs",
+    "source_sha256": "da6f3006069a5ce546f05db56eb29681319fb80cccbafed8a67036a7247fad90",
+    "target_digest": "fab3ad71bbbdf1e7a1f76ed800f0ecf68178be27d58092e5bb650451a3b6bc39"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Anirudh Acharya",
+      "Theodore Kypraios",
+      "Mădălin Guţă"
+    ],
+    "locator": "The last paragraph of Section 6 on page 12 of arXiv:1510.03229v2. See Section 4.1 for sampling, Section 2 for probabilities and Fisher information, and Section 4 and Appendix A for the relative error and sample bound.",
+    "path": "README.md",
+    "prior_credit": "Acharya, Kypraios and Guţă posed the Pauli scaling question and proved the random orthonormal basis comparison for equal-spectrum states.",
+    "revision": "ac539b1360b9ee3f6957ab5a23f77eb661d5b54f",
+    "sha256": "da6f3006069a5ce546f05db56eb29681319fb80cccbafed8a67036a7247fad90"
+  },
+  "source_digest": "da6f3006069a5ce546f05db56eb29681319fb80cccbafed8a67036a7247fad90",
+  "sources": {
+    "README.md": {
+      "sha256": "da6f3006069a5ce546f05db56eb29681319fb80cccbafed8a67036a7247fad90"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen scoped BigOperators\n\ndef wishpool_target_prop : Prop := by\n  classical\n  exact\n    ∀ ε : ℝ, 0 < ε → ε < 1 →\n      ∃ C : ℝ, 0 < C ∧\n        ∀ δ : ℝ, 0 < δ → δ < 1 →\n          ∀ n r k : ℕ,\n            let d : ℕ := 2 ^ n\n            let D : ℕ := 2 * r * d - r ^ 2 - 1\n            0 < r → r < d → 0 < k →\n            C * ((r : ℝ) + 1) * Real.log (2 * (D : ℝ) / δ) ≤ (k : ℝ) →\n            let BitString := Fin n → Fin 2\n            let Setting := Fin n → Fin 3\n            let Operator := Matrix BitString BitString ℂ\n            let Information := Matrix (Fin D) (Fin D) ℝ\n            let localEigenvector : Fin 3 → Fin 2 → Fin 2 → ℂ :=\n              fun axis outcome bit =>\n                if axis = 2 then\n                  if bit = outcome then 1 else 0\n                else\n                  (if bit = 0 then 1\n                   else (if outcome = 0 then 1 else -1) *\n                     (if axis = 0 then 1 else Complex.I)) / (Real.sqrt 2 : ℂ)\n            let eigenvector : Setting → BitString → BitString → ℂ :=\n              fun s o b => ∏ j : Fin n, localEigenvector (s j) (o j) (b j)\n            let readout : Operator → (BitString → ℂ) → ℝ :=\n              fun A ψ => (∑ a : BitString, ∑ b : BitString, star (ψ a) * A a b * ψ b).re\n            ∀ P : Operator, P.IsHermitian → P * P = P → P.rank = r →\n              let ρ : Operator := fun a b => P a b / (r : ℂ)\n              let Q : Operator := 1 - P\n              let isTangent : Operator → Prop :=\n                fun v => v.IsHermitian ∧ v.trace = 0 ∧ Q * v * Q = 0\n              ∃ basis : Fin D → Operator,\n                (∀ i, isTangent (basis i)) ∧\n                (∀ i j, (basis i * basis j).trace.re = (if i = j then 1 else 0)) ∧\n                (∀ v : Operator, isTangent v →\n                  ∃ w : Fin D → ℝ, ∀ a b : BitString,\n                    v a b = ∑ i : Fin D, (w i : ℂ) * basis i a b) ∧\n                let settingFisher : Setting → Information := fun s i j =>\n                  ∑ o : BitString,\n                    let ψ := eigenvector s o\n                    readout (basis i) ψ * readout (basis j) ψ / readout ρ ψ\n                let fullFisher : Information := fun i j =>\n                  (∑ s : Setting, settingFisher s i j) / (3 : ℝ) ^ n\n                let sampledFisher : (Fin k → Setting) → Information := fun design i j =>\n                  (∑ t : Fin k, settingFisher (design t) i j) / (k : ℝ)\n                ∃ fullInverse : Information,\n                  fullInverse * fullFisher = 1 ∧ fullFisher * fullInverse = 1 ∧\n                  let succeeds : (Fin k → Setting) → Prop := fun design =>\n                    ∃ sampledInverse : Information,\n                      sampledInverse * sampledFisher design = 1 ∧\n                      sampledFisher design * sampledInverse = 1 ∧\n                      (1 - ε) * fullInverse.trace ≤ sampledInverse.trace ∧\n                      sampledInverse.trace ≤ (1 + ε) * fullInverse.trace\n                  (1 - δ) ≤\n                    ((Finset.univ.filter succeeds).card : ℝ) /\n                      (Fintype.card (Fin k → Setting) : ℝ)\n",
+    "state": "preparing",
+    "target_digest": "fab3ad71bbbdf1e7a1f76ed800f0ecf68178be27d58092e5bb650451a3b6bc39"
+  },
+  "target_id": "proposition"
+}

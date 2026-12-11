@@ -1,0 +1,121 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Rank one is included. Full rank is excluded by the paper’s local model. Zero qubits give dimension one and admit no positive rank strictly below it.",
+      "clause": "state-class",
+      "conclusion": "The probability guarantee covers every support subspace with all nonzero eigenvalues equal to the reciprocal of the rank.",
+      "definitions": "The matrix indexed by pairs of computational bit strings acts on a complex space of dimension two to the number of qubits. Scaling the orthogonal projection by the rank gives the state.",
+      "dependencies": "Section 2 gives the ambient state model. Theorem 4.1 and the use of the same equal-eigenvalue state in the Section 4.1 concentration comparison determine the spectral class.",
+      "hypotheses": "The quantified matrix is Hermitian, idempotent and of the specified positive rank strictly below the dimension. This yields a positive semidefinite trace-one state.",
+      "nonvacuity": "For one qubit the projection onto the first computational basis vector has rank one and gives an admissible state.",
+      "quantifiers": "For each admitted qubit count, rank and design length, the guarantee applies to every Hermitian projection of that rank. The state is fixed for the probability experiment.",
+      "scope_and_credit": "Acharya, Kypraios and Guţă specify the equal-nonzero-eigenvalue class for the random-basis comparison. The frozen transcription quantifies over its supports for Pauli sampling.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Repeated settings occur in the sample space and each occurrence retains its weight. A single draw gives one uniform setting.",
+      "clause": "pauli-design",
+      "conclusion": "Counting ordered tuples uniformly represents the independent sampling law. The normalized count thus has the probability interpretation used in the question.",
+      "definitions": "A setting chooses one axis at each qubit. The type of functions from a finite draw index to the setting type lists ordered designs.",
+      "dependencies": "The Pauli setting type comes from Section 2. The replacement rule appears across pages 9 and 10 of Section 4.1.",
+      "hypotheses": "Section 4.1 specifies independent draws with equal probabilities and replacement for the concentration argument. The target has a positive number of draws.",
+      "nonvacuity": "The setting type contains the design using only the X axis, so constant ordered designs of any allowed length exist.",
+      "quantifiers": "For each positive design length, the probability in the claim ranges over every ordered tuple of that length of product Pauli settings.",
+      "scope_and_credit": "The authors use replacement for the theoretical comparison and sample without replacement in the numerical experiments. The frozen statement follows the theoretical design.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Positive rank below the dimension makes the tangent dimension positive and both natural-number subtractions exact. The lower threshold includes equality.",
+      "clause": "parameter-order-and-scale",
+      "conclusion": "The required success probability applies to all positive integer counts at least the constant times one plus the rank times the logarithm of twice the tangent dimension divided by the failure probability.",
+      "definitions": "The symbols are the relative tolerance, the failure probability, and the real dimension of the trace-one rank model. Lean uses the natural logarithm in the real threshold.",
+      "dependencies": "Equation 3 gives the real dimension. Theorem 4.1 and Equation A.11 give the dependence of sample count on rank, dimension, tolerance and failure probability.",
+      "hypotheses": "Both real parameters lie strictly between zero and one. The rank is positive and strictly below the Hilbert-space dimension. The number of draws is a positive natural number.",
+      "nonvacuity": "At any allowed rank, dimension and failure probability, the real setting threshold is finite and some positive integer reaches it.",
+      "quantifiers": "Choose the positive constant after fixing the relative tolerance and before choosing the failure probability, dimension, rank, sample count and state.",
+      "scope_and_credit": "The threshold translates the scale in the authors’ Section 6 question. The standard at-least bound handles the integer draw count. A bound at a sufficiently small tolerance also gives each larger tolerance by inclusion of success events.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For rank one the trace-zero support block contributes zero dimensions. The support to kernel block still contributes two real dimensions for each complex entry.",
+      "clause": "rank-tangent-and-metric",
+      "conclusion": "The chosen family spans the same tangent space as the source chart. Its Gram matrix is the identity, so the target uses ordinary traces of the inverse information matrices.",
+      "definitions": "A tangent is Hermitian, has zero trace and has zero kernel-to-kernel block. The real trace of the product defines its Frobenius inner product.",
+      "dependencies": "The fixed-rank chart and real dimension are in Section 2 around Equation 3. The Frobenius coordinate metric is given in Appendix A, Equation A.2.",
+      "hypotheses": "At the specified projection state the support has rank one or larger and all support eigenvalues are positive, so the fixed-rank chart permits support-block trace-zero variations and cross-block variations.",
+      "nonvacuity": "The support block contributes rank squared minus one real dimensions and the off-diagonal blocks contribute twice the rank times the kernel dimension, yielding the stated dimension.",
+      "quantifiers": "The target chooses a real basis after fixing the projection and requires orthonormality for every pair and real spanning for every admissible tangent.",
+      "scope_and_credit": "The real orthonormal basis is a coordinate version of the authors’ local model. A common change of tangent basis preserves the weighted inverse trace.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The eigenvalue minus one is encoded by index one and plus one by index zero. Born probabilities can vanish because the state has a kernel.",
+      "clause": "outcomes-and-born-rule",
+      "conclusion": "The real quadratic form in the product eigenvector equals the trace of the state times the corresponding tensor-product eigenprojection.",
+      "definitions": "For X, components are proportional to one and a sign. For Y, the second component is that sign times the imaginary unit. For Z, the vector is the matched computational basis vector.",
+      "dependencies": "Equation 2 on page 4 defines the outcome probability by the same rank-one product projectors and gives the sign convention.",
+      "hypotheses": "The axes are X, Y and Z and each single-qubit outcome is a sign. The state is a Hermitian orthogonal projection divided by its rank.",
+      "nonvacuity": "For any setting, the product eigenvectors give a complete orthonormal basis. At least one outcome has positive probability because the probabilities sum to one.",
+      "quantifiers": "For each setting and joint outcome, the product eigenvector represents all the individual measurements simultaneously.",
+      "scope_and_credit": "This uses the authors’ complete joint-outcome model from Section 2. The coarser binary observable model in Section 5 is a separate experiment.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A zero Born probability places the outcome vector in the kernel of the state. The kernel-to-kernel block condition then gives a zero first derivative in every admissible direction.",
+      "clause": "pointwise-fisher",
+      "conclusion": "Lean’s real division assigns zero to a zero-denominator term and agrees with the positive-support sum on every outcome.",
+      "definitions": "The derivative of a Born probability in a tangent direction is the trace of that tangent times the fixed eigenprojection. The Fisher summand multiplies two such derivatives and divides by the outcome probability.",
+      "dependencies": "Born probabilities are Equation 2, and the probability-derivative Fisher formula is Equation 4. The choice at a zero denominator is explicit in the frozen assumptions.",
+      "hypotheses": "The Born probabilities are nonnegative. The frozen reading uses the positive-probability support, making a definite pointwise Fisher matrix at every admitted state.",
+      "nonvacuity": "A complete joint measurement has positive-probability outcomes at any trace-one state, so the positive-support summation is defined on a nonempty support.",
+      "quantifiers": "For each setting and every ordered pair of tangent basis indices, the matrix entry sums the local score contributions over the joint outcomes.",
+      "scope_and_credit": "The original authors supply the Fisher expression. The frozen reading fixes its pointwise zero-probability convention and compares the resulting Fisher trace quantity.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Sample repetitions count with multiplicity and the full set has positive cardinality for every qubit count. Both denominators are positive on the target domain.",
+      "clause": "fisher-averages",
+      "conclusion": "The two averaged matrices are those whose inverses enter the paper’s relative error at a common total sample size.",
+      "definitions": "Dividing by the number of draws gives the sample mean. Dividing the all-settings sum by three to the qubit count gives the full mean.",
+      "dependencies": "The mean over a design is defined after Equation 4 and on page 8. Section 4.1, page 9 gives the full Pauli mean explicitly.",
+      "hypotheses": "The number of draws is positive and the setting distribution is uniform over the full product set, with equal weight per draw.",
+      "nonvacuity": "Every ordered design has a sampled mean, and each setting has the same chance to occupy each draw index, so the full mean is the single-draw expectation.",
+      "quantifiers": "For each matrix entry, the sampled sum ranges over draw indices and the full sum ranges over every product Pauli setting.",
+      "scope_and_credit": "The two averages follow the authors’ comparison of reduced and full fine-grained measurement designs.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Even when a particular outcome has zero probability, any putative null tangent has zero readout there by the tangent constraint, so informational completeness still applies.",
+      "clause": "full-fisher-inverse",
+      "conclusion": "Zero full directional Fisher information forces every measurement derivative to vanish, hence forces the tangent to be zero. The full Fisher matrix has an inverse.",
+      "definitions": "The full Fisher matrix is the uniform sum of positive-support Fisher matrices. Its kernel consists of directions with zero directional Fisher information for every setting.",
+      "dependencies": "Section 2 states full informational completeness. The definition of positive-support Fisher information and the local rank block decomposition give the tangent-space implication.",
+      "hypotheses": "The full product Pauli projectors span the real Hermitian operator space. At an outcome of zero probability the local derivative vanishes by the kernel-block constraint.",
+      "nonvacuity": "The full inverse exists on the whole admitted domain and supplies a positive weighted trace reference for the relative error.",
+      "quantifiers": "For each fixed admissible state and spanning orthonormal tangent basis, the target requires a two-sided inverse to the full Fisher matrix.",
+      "scope_and_credit": "This is the pointwise invertibility used to express the authors’ comparison with the full-design trace. The frozen manuscript explains the zero-probability edge case.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A singular sampled matrix fails because no two-sided inverse exists. Equality at either trace endpoint or at the probability lower bound is allowed.",
+      "clause": "sampled-inverse-trace-and-probability",
+      "conclusion": "The sampled inverse trace is bounded below and above by one minus and one plus the tolerance times the full inverse trace. The probability is bounded below by one minus the failure probability.",
+      "definitions": "A design succeeds when its Fisher matrix has a two-sided inverse and that inverse’s trace is within the stated relative tolerance of the full inverse trace.",
+      "dependencies": "Equation 5 identifies the leading Fisher trace quantity, Equation 7 compares its ratio, and Theorem 4.1 supplies both endpoints for the analogous random-basis design.",
+      "hypotheses": "The tolerance and failure probability are interior probability-scale parameters. The trace comparison uses a Frobenius orthonormal basis shared by both Fisher matrices.",
+      "nonvacuity": "The finite design type has positive cardinality. The full inverse trace is positive, so the allowed trace interval has its endpoints in increasing order.",
+      "quantifiers": "For each admitted fixed state and design length meeting the threshold, at least the specified proportion of ordered designs must satisfy the same two-sided trace condition.",
+      "scope_and_credit": "The affirmative proposition answers the question posed by Acharya, Kypraios and Guţă in the last paragraph of Section 6. The Section 4.1 spectral conjecture provides a sufficient-condition route and has its own source statement.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "315aa72987fd9a67533cc760e9e86dd7e82e71fc9cc567eeec31dbde8a306f25",
+  "repository": "lean4human/L4H-20261211-005311-974E-PauliSettingsForEfficientLowRankTomography",
+  "reviewer_operation": "site-review-Qmu1Rr-KAePb1f3ZMCEb5lmYu-C8bzFAPoxp4HwX0hs",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "The original proposal is the final paragraph of Section 6 on page 12 of the fixed 2015 preprint. The phrase same scaling refers to the comparison of Fisher inverse traces for equal-spectrum states in Theorem 4.1, with the rank-and-dimension threshold in Equation A.11. The theoretical Pauli sampling law comes from Section 4.1. The state, local tangent dimension, outcome laws and metric come from Section 2 and Appendix A. The frozen manuscript makes the pointwise zero-probability convention and failure on singular samples explicit, and the finite Lean model preserves the order, domain and direction of the resulting quantified guarantee. The separate uniform lower spectral bound comes from the first paragraph after Figure 5 on page 11. It is a sufficient premise in the authors’ concentration argument and has an independent original locator.",
+  "source_digest": "da6f3006069a5ce546f05db56eb29681319fb80cccbafed8a67036a7247fad90",
+  "target_id": "proposition"
+}
